@@ -1,0 +1,73 @@
+name: Run ProdPerfect Tests
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate ProdPerfect JSON test results
+        run: |
+          mkdir -p results
+          cat > results/prodperfect-results.json << 'EOF'
+          {
+            "summary": {
+              "total": 6,
+              "passed": 5,
+              "failed": 1,
+              "skipped": 0,
+              "duration": 18420
+            },
+            "suites": [
+              {
+                "name": "User Journey - Registration",
+                "tests": [
+                  {
+                    "name": "Navigate to signup page",
+                    "status": "passed",
+                    "duration": 1230
+                  },
+                  {
+                    "name": "Fill registration form",
+                    "status": "passed",
+                    "duration": 2340
+                  },
+                  {
+                    "name": "Submit and verify confirmation email",
+                    "status": "passed",
+                    "duration": 3100
+                  }
+                ]
+              },
+              {
+                "name": "User Journey - Purchase Flow",
+                "tests": [
+                  {
+                    "name": "Search for product",
+                    "status": "passed",
+                    "duration": 1890
+                  },
+                  {
+                    "name": "Add to cart and proceed to checkout",
+                    "status": "passed",
+                    "duration": 4560
+                  },
+                  {
+                    "name": "Complete payment with saved card",
+                    "status": "failed",
+                    "duration": 5300,
+                    "error": "Timeout waiting for payment confirmation screen"
+                  }
+                ]
+              }
+            ]
+          }
+          EOF
+          echo "ProdPerfect test results generated."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prodperfect-results
+          path: results/prodperfect-results.json
+          if-no-files-found: warn
